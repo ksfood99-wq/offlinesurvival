@@ -46,6 +46,8 @@ class MainActivity : Activity() {
         initTorch()
 
         webView = WebView(this).apply {
+            fitsSystemWindows = true
+        }.apply {
             setBackgroundColor(Color.BLACK)
             webViewClient = WebViewClient()
             settings.javaScriptEnabled = true

@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>ARK-0 : 오프라인 생존백과사전 (v2.3 · 110선)</title>
+<title>ARK-0 : 오프라인 생존백과사전 (v2.4 · 110선)</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -145,7 +145,7 @@
   .prewarn-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 
   /* Main Content */
-  .main { flex: 1; padding: 10px 10px 76px; }
+  .main { flex: 1; padding: 10px 10px calc(112px + env(safe-area-inset-bottom, 0px)); }
   .search-box {
     width: 100%; padding: 9px 12px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--card); color: var(--text);
@@ -217,8 +217,8 @@
   .branch-btn.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
 
   .energy-box {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-    padding: 8px 10px; margin-top: 12px; font-size: 11px;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; margin-top: 12px; margin-bottom: 16px; font-size: 11.5px;
   }
   .energy-box summary { cursor: pointer; font-weight: 700; color: var(--muted); }
   .energy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
@@ -256,9 +256,9 @@
   .step-badge.req { border-color: var(--warn); color: var(--warn); }
 
   .source-meta {
-    margin-top: 10px; padding: 8px 10px; border-radius: 8px;
-    background: var(--card); border: 1px solid var(--border);
-    font-size: 11px; color: var(--muted);
+    margin-top: 12px; padding: 10px 11px; border-radius: 8px;
+    background: var(--card); border: 1.5px solid var(--border);
+    font-size: 11.5px; color: var(--text); opacity: 0.92;
   }
 
   .pager {
@@ -288,7 +288,8 @@
   .bottom-nav {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
     width: 100%; max-width: 520px; z-index: 30;
-    background: var(--bg); border-top: 1px solid var(--border);
+    background: var(--bg); border-top: 1.5px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     display: grid; grid-template-columns: repeat(3, 1fr);
   }
   .nav-btn {
@@ -337,7 +338,7 @@
       <div class="tool-btns">
         <button class="btn" id="btnSim" onclick="toggleSim()">⚡ 전력</button>
         <button class="btn" id="btnLang" onclick="toggleLang()">EN</button>
-        <button class="btn danger" id="btnSOS" onclick="startSOS()">SOS 점멸</button>
+        <button class="btn danger" id="btnSOS" onclick="openSOSConfirm()">SOS 점멸</button>
         <button class="btn" id="btnWhistle" onclick="toggleWhistle()">🔊</button>
       </div>
     </div>
@@ -436,13 +437,35 @@
   </div>
 </div>
 
+<!-- SOS PRE-CONFIRM MODAL -->
+<div class="modal-backdrop" id="sosConfirmModal">
+  <div class="modal-box">
+    <h2 style="color:var(--danger);">🔦 SOS 모스부호 점멸 사전 안내</h2>
+    <p style="margin:0 0 10px;line-height:1.55;">
+      이 기능은 <strong>국제 조난 모스부호(• • • — — — • • •)</strong>로 스마트폰 화면과 후면 카메라 플래시를 반복 점멸하는 <strong>오프라인 시각 구조 신호</strong>입니다.
+    </p>
+    <ul style="margin:0 0 14px;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.5;">
+      <li><strong>119 신고나 위치 전송 기능이 아닙니다.</strong></li>
+      <li>어두운 실내에서는 강한 플래시 빛이 발생할 수 있습니다.</li>
+    </ul>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="flex:1;justify-content:center;padding:10px;" onclick="closeSOSConfirm()">취소</button>
+      <button class="btn danger" style="flex:2;justify-content:center;padding:10px;" onclick="confirmStartSOS()">모스부호 점멸 시작</button>
+    </div>
+  </div>
+</div>
+
 <!-- GLOBAL DISCLAIMER MODAL -->
 <div class="modal-backdrop" id="disclaimerModal">
   <div class="modal-box">
     <h2 id="discTitle">⚠ 오프라인 생존 앱 안전 및 면책 고지</h2>
-    <p id="discBody" style="margin:0 0 12px;line-height:1.55;">
+    <p id="discBody" style="margin:0 0 10px;line-height:1.55;">
       본 앱(ARK-0 : 오프라인 생존백과사전)의 모든 정보는 통신 단절 및 공식 구조가 불가능한 극한 상황의 참고용이며, 전문 의료·구조 행위를 대체하지 않습니다. 실제 위기 시 공식 구조기관(119·지자체)의 지침을 최우선으로 따르십시오.
     </p>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:12px;font-size:12px;line-height:1.5;">
+      <div>• <strong>SOS 점멸:</strong> 국제 모스부호(··· --- ···) 화면·플래시 시각 신호 (119 신고·위치 전송 아님)</div>
+      <div>• <strong>🔊 버튼:</strong> 3200Hz 고주파 오프라인 구조 호루라기</div>
+    </div>
     <button class="btn ok full" onclick="acceptDisclaimer()" id="discBtn">동의하고 시작하기 (100% 오프라인)</button>
   </div>
 </div>
@@ -1163,6 +1186,16 @@ function applyPreset(name) {
 
 // === OFFLINE HARDWARE UTILITIES (SOS MORSE FLASH/SCREEN & 3200Hz WHISTLE) ===
 const SOS_PATTERN = [200,200, 200,200, 200,400, 600,200, 600,200, 600,400, 200,200, 200,200, 200,1200];
+function openSOSConfirm() {
+  document.getElementById('sosConfirmModal').classList.add('show');
+}
+function closeSOSConfirm() {
+  document.getElementById('sosConfirmModal').classList.remove('show');
+}
+function confirmStartSOS() {
+  closeSOSConfirm();
+  startSOS();
+}
 function startSOS() {
   const ov = document.getElementById('sosOverlay');
   ov.classList.add('active');
